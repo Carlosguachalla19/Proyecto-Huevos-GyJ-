@@ -7,7 +7,7 @@ RUN npm ci --legacy-peer-deps
 
 COPY backend ./backend
 COPY frontend ./frontend
-COPY public ./public
+#COPY public ./public
 COPY server.ts tsconfig.json vite.config.ts ./
 RUN npm run build \
     && npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=build/server.js

@@ -1,5 +1,5 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
-import mysql, { Pool, RowDataPacket } from 'mysql2/promise';
+import { Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
+import mysql, { Pool, RowDataPacket } from "mysql2/promise";
 import {
   AccessEventType,
   AccessLogEntity,
@@ -13,10 +13,10 @@ import {
   StoreSchema,
   UserEntity,
   UserRole,
-} from '../interfaces/domain.types.js';
+} from "../interfaces/domain.types.js";
 
 export interface DatabaseStatusInfo {
-  engine: 'mysql' | 'json';
+  engine: "mysql" | "json";
   database: string;
   connected: boolean;
   tables: Array<{ name: string; rows: number }>;
@@ -31,8 +31,8 @@ export class MysqlDatabaseService implements OnModuleDestroy {
   private readonly databaseName: string;
 
   constructor() {
-    const rawDb = process.env.DB_NAME?.trim() || 'huevosgj';
-    this.databaseName = /^[a-zA-Z0-9_]+$/.test(rawDb) ? rawDb : 'huevosgj';
+    const rawDb = process.env.DB_NAME?.trim() || "huevosgj";
+    this.databaseName = /^[a-zA-Z0-9_]+$/.test(rawDb) ? rawDb : "huevosgj";
   }
 
   isConnected(): boolean {
@@ -52,17 +52,17 @@ export class MysqlDatabaseService implements OnModuleDestroy {
   }
 
   async initialize(): Promise<boolean> {
-    if (process.env.MYSQL_ENABLED === 'false') {
+    if (process.env.MYSQL_ENABLED === "false") {
       this.logger.log(
         `MySQL deshabilitado por configuración; usando respaldo JSON local para ${this.databaseName}.`,
       );
       return false;
     }
 
-    const host = process.env.DB_HOST?.trim() || '127.0.0.1';
+    const host = process.env.DB_HOST?.trim() || "127.0.0.1";
     const port = Number(process.env.DB_PORT || 3306);
-    const user = process.env.DB_USER?.trim() || 'root';
-    const password = process.env.DB_PASSWORD ?? '';
+    const user = process.env.DB_USER?.trim() || "root";
+    const password = process.env.DB_PASSWORD ?? "";
 
     try {
       // Conexión inicial para garantizar que la BD 'huevosgj' exista en XAMPP
@@ -88,7 +88,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         waitForConnections: true,
         connectionLimit: 10,
         connectTimeout: 3000,
-        charset: 'utf8mb4',
+        charset: "utf8mb4",
       });
 
       // Verificar conexión real al pool y crear tablas si faltan
@@ -106,9 +106,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       return true;
     } catch (err) {
       const code =
-        err && typeof err === 'object' && 'code' in err
+        err && typeof err === "object" && "code" in err
           ? String((err as { code?: unknown }).code)
-          : 'UNKNOWN';
+          : "UNKNOWN";
       this.logger.warn(
         `No se detectó servidor MySQL/XAMPP accesible en ${host}:${port} (${code}). Usando almacenamiento local JSON como respaldo automático.`,
       );
@@ -299,10 +299,10 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       .catch(() => {});
 
     const alterAdditions: Array<[string, string, string]> = [
-      ['users', 'is_deleted', 'TINYINT(1) NOT NULL DEFAULT 0'],
-      ['users', 'deleted_at', 'VARCHAR(40) NULL'],
-      ['products', 'is_deleted', 'TINYINT(1) NOT NULL DEFAULT 0'],
-      ['products', 'deleted_at', 'VARCHAR(40) NULL'],
+      ["users", "is_deleted", "TINYINT(1) NOT NULL DEFAULT 0"],
+      ["users", "deleted_at", "VARCHAR(40) NULL"],
+      ["products", "is_deleted", "TINYINT(1) NOT NULL DEFAULT 0"],
+      ["products", "deleted_at", "VARCHAR(40) NULL"],
     ];
 
     for (const [tableName, colName, colDef] of alterAdditions) {
@@ -311,7 +311,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         [this.databaseName, tableName, colName],
       );
       if (cols.length === 0) {
-        await conn.query(`ALTER TABLE \`${tableName}\` ADD COLUMN \`${colName}\` ${colDef}`);
+        await conn.query(
+          `ALTER TABLE \`${tableName}\` ADD COLUMN \`${colName}\` ${colDef}`,
+        );
       }
     }
   }
@@ -320,28 +322,28 @@ export class MysqlDatabaseService implements OnModuleDestroy {
     if (!this.pool || !this.connected) return null;
 
     const [userRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM users ORDER BY created_at DESC',
+      "SELECT * FROM users ORDER BY created_at DESC",
     );
     const [addressRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM user_addresses',
+      "SELECT * FROM user_addresses",
     );
     const [productRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM products',
+      "SELECT * FROM products",
     );
     const [tierRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM price_tiers',
+      "SELECT * FROM price_tiers",
     );
     const [zoneRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM delivery_zones',
+      "SELECT * FROM delivery_zones",
     );
     const [orderRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM orders ORDER BY created_at_iso DESC',
+      "SELECT * FROM orders ORDER BY created_at_iso DESC",
     );
     const [orderItemRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM order_items',
+      "SELECT * FROM order_items",
     );
     const [logRows] = await this.pool.query<RowDataPacket[]>(
-      'SELECT * FROM access_logs ORDER BY timestamp_iso DESC LIMIT 1000',
+      "SELECT * FROM access_logs ORDER BY timestamp_iso DESC LIMIT 1000",
     );
     const [settingRows] = await this.pool.query<RowDataPacket[]>(
       `SELECT setting_key, setting_value FROM app_settings WHERE setting_key = 'admin_passcode_hash'`,
@@ -355,7 +357,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         id: String(row.id),
         label: String(row.label),
         street: String(row.street),
-        reference: String(row.reference || ''),
+        reference: String(row.reference || ""),
         zoneId: String(row.zone_id),
         isDefault: Boolean(row.is_default),
       });
@@ -369,7 +371,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       phone: String(row.phone),
       passwordHash: String(row.password_hash),
       role: String(row.role) as UserRole,
-      accountType: String(row.account_type) as 'hogar' | 'mayorista_negocio',
+      accountType: String(row.account_type) as "hogar" | "mayorista_negocio",
       businessName: row.business_name ? String(row.business_name) : undefined,
       taxId: row.tax_id ? String(row.tax_id) : undefined,
       addresses: addressesByUser.get(String(row.id)) || [],
@@ -378,7 +380,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       totalOrdersCount: Number(row.total_orders_count || 0),
       totalSpent: Number(row.total_spent || 0),
       notes: row.notes ? String(row.notes) : undefined,
-      securityQuestion: row.security_question ? String(row.security_question) : undefined,
+      securityQuestion: row.security_question
+        ? String(row.security_question)
+        : undefined,
       securityAnswerHash: row.security_answer_hash
         ? String(row.security_answer_hash)
         : undefined,
@@ -401,9 +405,11 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         unitPricePerEgg: Number(row.unit_price_per_egg),
         minUnits: Number(row.min_units || 1),
         badge: row.badge ? String(row.badge) : undefined,
-        recommendedFor: row.recommended_for ? String(row.recommended_for) : undefined,
+        recommendedFor: row.recommended_for
+          ? String(row.recommended_for)
+          : undefined,
       };
-      if (row.tier_type === 'mayor') {
+      if (row.tier_type === "mayor") {
         entry.mayor.push(tier);
       } else {
         entry.menor.push(tier);
@@ -412,11 +418,14 @@ export class MysqlDatabaseService implements OnModuleDestroy {
     }
 
     const products: Product[] = productRows.map((row) => {
-      const tiers = tiersByProduct.get(String(row.id)) || { menor: [], mayor: [] };
+      const tiers = tiersByProduct.get(String(row.id)) || {
+        menor: [],
+        mayor: [],
+      };
       return {
         id: String(row.id),
         name: String(row.name),
-        type: String(row.type) as Product['type'],
+        type: String(row.type) as Product["type"],
         tagline: String(row.tagline),
         description: String(row.description),
         origin: String(row.origin),
@@ -447,7 +456,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       freeDeliveryThreshold: Number(row.free_delivery_threshold),
       nextSlot: String(row.next_slot),
       activeCouriers: Number(row.active_couriers),
-      stockLevel: String(row.stock_level) as DeliveryZone['stockLevel'],
+      stockLevel: String(row.stock_level) as DeliveryZone["stockLevel"],
     }));
 
     const itemsByOrder = new Map<string, CartItemSnapshot[]>();
@@ -459,7 +468,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
           id: String(row.id),
           productId: String(row.product_id),
           product: JSON.parse(String(row.product_snapshot_json)) as Product,
-          tierType: String(row.tier_type) as 'menor' | 'mayor',
+          tierType: String(row.tier_type) as "menor" | "mayor",
           selectedTier: JSON.parse(String(row.selected_tier_json)) as PriceTier,
           quantity: Number(row.quantity),
           totalEggs: Number(row.total_eggs),
@@ -480,18 +489,18 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       createdAtIso: String(row.created_at_iso),
       customerName: String(row.customer_name),
       customerPhone: String(row.customer_phone),
-      customerType: String(row.customer_type) as 'hogar' | 'mayorista_negocio',
+      customerType: String(row.customer_type) as "hogar" | "mayorista_negocio",
       status: String(row.status) as OrderStatus,
       items: itemsByOrder.get(String(row.id)) || [],
       subtotal: Number(row.subtotal),
       tierDiscount: Number(row.tier_discount || 0),
       deliveryFee: Number(row.delivery_fee || 0),
       total: Number(row.total),
-      deliveryType: String(row.delivery_type) as 'estandar' | 'express',
+      deliveryType: String(row.delivery_type) as "estandar" | "express",
       deliveryAddress: String(row.delivery_address),
       zoneName: String(row.zone_name),
       deliverySlot: row.delivery_slot ? String(row.delivery_slot) : undefined,
-      paymentMethod: String(row.payment_method) as OrderEntity['paymentMethod'],
+      paymentMethod: String(row.payment_method) as OrderEntity["paymentMethod"],
       notes: row.notes ? String(row.notes) : undefined,
     }));
 
@@ -511,11 +520,12 @@ export class MysqlDatabaseService implements OnModuleDestroy {
     }));
 
     const adminPasscodeHash = settingRows.find(
-      (r) => String(r.setting_key) === 'admin_passcode_hash',
+      (r) => String(r.setting_key) === "admin_passcode_hash",
     )?.setting_value
       ? String(
-          settingRows.find((r) => String(r.setting_key) === 'admin_passcode_hash')!
-            .setting_value,
+          settingRows.find(
+            (r) => String(r.setting_key) === "admin_passcode_hash",
+          )!.setting_value,
         )
       : undefined;
 
@@ -568,7 +578,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.commit();
     } catch (err) {
       await conn.rollback().catch(() => {});
-      this.logger.error('Error sincronizando delivery_zones en MySQL:', err);
+      this.logger.error("Error sincronizando delivery_zones en MySQL:", err);
     } finally {
       conn.release();
     }
@@ -581,9 +591,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.beginTransaction();
 
       if (users.length === 0) {
-        await conn.execute('DELETE FROM users');
+        await conn.execute("DELETE FROM users");
       } else {
-        const placeholders = users.map(() => '?').join(', ');
+        const placeholders = users.map(() => "?").join(", ");
         await conn.execute(
           `DELETE FROM users WHERE id NOT IN (${placeholders})`,
           users.map((u) => u.id),
@@ -634,7 +644,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
           ],
         );
 
-        await conn.execute('DELETE FROM user_addresses WHERE user_id = ?', [u.id]);
+        await conn.execute("DELETE FROM user_addresses WHERE user_id = ?", [
+          u.id,
+        ]);
         for (const addr of u.addresses || []) {
           await conn.execute(
             `INSERT INTO user_addresses (id, user_id, label, street, reference, zone_id, is_default)
@@ -644,7 +656,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
               u.id,
               addr.label,
               addr.street,
-              addr.reference || '',
+              addr.reference || "",
               addr.zoneId,
               addr.isDefault ? 1 : 0,
             ],
@@ -655,7 +667,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.commit();
     } catch (err) {
       await conn.rollback().catch(() => {});
-      this.logger.error('Error sincronizando users en MySQL:', err);
+      this.logger.error("Error sincronizando users en MySQL:", err);
     } finally {
       conn.release();
     }
@@ -668,9 +680,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.beginTransaction();
 
       if (products.length === 0) {
-        await conn.execute('DELETE FROM products');
+        await conn.execute("DELETE FROM products");
       } else {
-        const placeholders = products.map(() => '?').join(', ');
+        const placeholders = products.map(() => "?").join(", ");
         await conn.execute(
           `DELETE FROM products WHERE id NOT IN (${placeholders})`,
           products.map((p) => p.id),
@@ -720,7 +732,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
           ],
         );
 
-        await conn.execute('DELETE FROM price_tiers WHERE product_id = ?', [p.id]);
+        await conn.execute("DELETE FROM price_tiers WHERE product_id = ?", [
+          p.id,
+        ]);
         for (const t of p.retailOptions || []) {
           await conn.execute(
             `INSERT INTO price_tiers (id, product_id, tier_type, name, egg_count, price, unit_price_per_egg, min_units, badge, recommended_for)
@@ -760,7 +774,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.commit();
     } catch (err) {
       await conn.rollback().catch(() => {});
-      this.logger.error('Error sincronizando products en MySQL:', err);
+      this.logger.error("Error sincronizando products en MySQL:", err);
     } finally {
       conn.release();
     }
@@ -807,7 +821,9 @@ export class MysqlDatabaseService implements OnModuleDestroy {
           ],
         );
 
-        await conn.execute('DELETE FROM order_items WHERE order_id = ?', [o.id]);
+        await conn.execute("DELETE FROM order_items WHERE order_id = ?", [
+          o.id,
+        ]);
         for (const it of o.items || []) {
           await conn.execute(
             `INSERT INTO order_items (id, order_id, product_id, product_snapshot_json, tier_type, selected_tier_json, quantity, total_eggs, unit_price, subtotal)
@@ -831,7 +847,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
       await conn.commit();
     } catch (err) {
       await conn.rollback().catch(() => {});
-      this.logger.error('Error sincronizando orders en MySQL:', err);
+      this.logger.error("Error sincronizando orders en MySQL:", err);
     } finally {
       conn.release();
     }
@@ -859,7 +875,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         ],
       );
     } catch (err) {
-      this.logger.error('Error insertando access_log en MySQL:', err);
+      this.logger.error("Error insertando access_log en MySQL:", err);
     }
   }
 
@@ -873,7 +889,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
         [hash],
       );
     } catch (err) {
-      this.logger.error('Error guardando admin_passcode_hash en MySQL:', err);
+      this.logger.error("Error guardando admin_passcode_hash en MySQL:", err);
     }
   }
 
@@ -886,30 +902,30 @@ export class MysqlDatabaseService implements OnModuleDestroy {
   }): Promise<DatabaseStatusInfo> {
     if (!this.pool || !this.connected) {
       return {
-        engine: 'json',
+        engine: "json",
         database: this.databaseName,
         connected: false,
         tables: [
-          { name: 'users', rows: fallbackCounts.users },
-          { name: 'products', rows: fallbackCounts.products },
-          { name: 'delivery_zones', rows: fallbackCounts.zones },
-          { name: 'orders', rows: fallbackCounts.orders },
-          { name: 'access_logs', rows: fallbackCounts.accessLogs },
+          { name: "users", rows: fallbackCounts.users },
+          { name: "products", rows: fallbackCounts.products },
+          { name: "delivery_zones", rows: fallbackCounts.zones },
+          { name: "orders", rows: fallbackCounts.orders },
+          { name: "access_logs", rows: fallbackCounts.accessLogs },
         ],
         note: `Modo respaldo JSON activo. Para conectar XAMPP MySQL ('${this.databaseName}'), inicia MySQL en XAMPP (puerto 3306) o configura DB_HOST / DB_USER / DB_PASSWORD / DB_NAME=${this.databaseName}.`,
       };
     }
 
     const tableNames = [
-      'users',
-      'user_addresses',
-      'products',
-      'price_tiers',
-      'delivery_zones',
-      'orders',
-      'order_items',
-      'access_logs',
-      'app_settings',
+      "users",
+      "user_addresses",
+      "products",
+      "price_tiers",
+      "delivery_zones",
+      "orders",
+      "order_items",
+      "access_logs",
+      "app_settings",
     ];
 
     const tables: Array<{ name: string; rows: number }> = [];
@@ -921,7 +937,7 @@ export class MysqlDatabaseService implements OnModuleDestroy {
     }
 
     return {
-      engine: 'mysql',
+      engine: "mysql",
       database: this.databaseName,
       connected: true,
       tables,

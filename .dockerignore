@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+npm-debug.log*
+*.log
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.aistudio
+k8s
+coverage
+dist
+backend/dist
+backend/data
+.DS_Store

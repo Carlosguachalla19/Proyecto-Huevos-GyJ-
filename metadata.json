@@ -1,0 +1,8 @@
+{
+  "name": "Huevos GyJ - Venta de Huevos por Mayor y Menor",
+  "description": "Tienda en línea de huevos frescos de granja al por mayor y menor con disponibilidad y entrega a domicilio en tiempo real, cuentas de cliente e historial de pedidos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

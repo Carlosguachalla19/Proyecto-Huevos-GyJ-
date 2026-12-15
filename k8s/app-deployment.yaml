@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: huevosgj-app
+  namespace: huevos-gyj
+  labels:
+    app: huevosgj-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: huevosgj-app
+  template:
+    metadata:
+      labels:
+        app: huevosgj-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: huevosgj-app
+          image: huevosgj-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: huevosgj-config
+            - secretRef:
+                name: huevosgj-secrets
+          readinessProbe:
+            httpGet:
+              path: /api/products
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /api/products
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: huevosgj-service
+  namespace: huevos-gyj
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+      protocol: TCP
+  selector:
+    app: huevosgj-app

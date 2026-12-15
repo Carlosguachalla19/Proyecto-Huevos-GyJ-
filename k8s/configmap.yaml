@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: huevosgj-config
+  namespace: huevos-gyj
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  MYSQL_ENABLED: "true"
+  DB_HOST: "mysql"
+  DB_PORT: "3306"
+  DB_NAME: "huevosgj"
+  LOGIN_LOCKOUT_SECONDS: "60"
